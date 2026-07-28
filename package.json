@@ -1,0 +1,31 @@
+{
+  "name": "qa_assessment",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andresedu1996/QA_Assessment.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/andresedu1996/QA_Assessment/issues"
+  },
+  "homepage": "https://github.com/andresedu1996/QA_Assessment#readme",
+  "dependencies": {
+    "appium": "^3.6.0",
+    "chai": "^6.2.2",
+    "chromedriver": "^151.0.1",
+    "mocha": "^11.7.6",
+    "selenium-webdriver": "^4.46.0"
+  }
+}
