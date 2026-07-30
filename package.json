@@ -1,7 +1,6 @@
 {
   "name": "qa_assessment",
   "version": "1.0.0",
-  "description": "",
   "main": "index.js",
   "directories": {
     "test": "tests"
@@ -23,9 +22,12 @@
   "homepage": "https://github.com/andresedu1996/QA_Assessment#readme",
   "dependencies": {
     "appium": "^3.6.0",
+    "appium-uiautomator2-driver": "^8.2.2",
     "chai": "^6.2.2",
     "chromedriver": "^151.0.1",
     "mocha": "^11.7.6",
-    "selenium-webdriver": "^4.46.0"
-  }
+    "selenium-webdriver": "^4.46.0",
+    "webdriverio": "^9.30.0"
+  },
+  "description": ""
 }

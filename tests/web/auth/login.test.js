@@ -1,33 +1,67 @@
 const { expect } = require("chai");
+
 const buildDriver = require("../../../utils/driver");
+const RegisterPage = require("../../../pages/web/RegisterPage");
 const LoginPage = require("../../../pages/web/LoginPage");
 
 describe("Web Login", function () {
 
     let driver;
+    let registerPage;
     let loginPage;
+    let user;
 
-    this.timeout(30000);
+    this.timeout(60000);
 
     before(async function () {
+
         driver = await buildDriver();
+
+        registerPage = new RegisterPage(driver);
         loginPage = new LoginPage(driver);
+
+        // Generate a unique user
+        const username = `testUser_${Date.now()}`;
+
+        user = {
+            username,
+            email: `${username}@example.com`,
+            password: "password123"
+        };
+
+        console.log("Creating user:", user.username);
+
+        // Register the user first
+        await registerPage.open();
+
+        await registerPage.register(
+            user.username,
+            user.email,
+            user.password
+        );
+
+        console.log("User registered successfully");
     });
 
     after(async function () {
-        await driver.quit();
+        // Uncomment when you're done debugging
+        // await driver.quit();
     });
 
-    it("should login as admin", async function () {
+    it("should login with the newly created user", async function () {
 
         await loginPage.open();
-
-        await loginPage.login("admin", "password");
+        await driver.sleep(30000);
+        await loginPage.login(
+            user.username,
+            user.password
+        );
 
         const url = await driver.getCurrentUrl();
 
-        expect(url).to.not.include("login");
+        console.log("Current URL:", url);
 
+        expect(url).to.not.include("login");
     });
 
 });
