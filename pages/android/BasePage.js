@@ -11,20 +11,27 @@ class BasePage {
             requireDisplayed = true
         } = options;
 
-        const selectorList = Array.isArray(selectors) ? selectors : [selectors];
+        const selectorList = Array.isArray(selectors)
+            ? selectors
+            : [selectors];
+
         let foundElement;
 
         await this.driver.waitUntil(
             async () => {
                 for (const selector of selectorList) {
                     try {
-                        const element = await this.driver.$(selector);
+                        const element =
+                            await this.driver.$(selector);
 
                         if (!(await element.isExisting())) {
                             continue;
                         }
 
-                        if (requireDisplayed && !(await element.isDisplayed())) {
+                        if (
+                            requireDisplayed &&
+                            !(await element.isDisplayed())
+                        ) {
                             continue;
                         }
 
@@ -40,39 +47,66 @@ class BasePage {
             {
                 timeout,
                 interval,
-                timeoutMsg: `Could not find ${name}. Tried: ${selectorList.join(" | ")}`
+                timeoutMsg:
+                    `Could not find ${name}. Tried: ` +
+                    selectorList.join(" | ")
             }
         );
 
         return foundElement;
     }
 
-    async findOptional(selectors, timeout = 2500, name = "optional element") {
+    async findOptional(
+        selectors,
+        timeout = 2500,
+        name = "optional element"
+    ) {
         try {
-            return await this.findFirst(selectors, { timeout, name });
+            return await this.findFirst(selectors, {
+                timeout,
+                name
+            });
         } catch (_) {
             return null;
         }
     }
 
-    async tap(selectors, name = "element", timeout = 15000) {
-        const element = await this.findFirst(selectors, { timeout, name });
+    async tap(
+        selectors,
+        name = "element",
+        timeout = 15000
+    ) {
+        const element = await this.findFirst(selectors, {
+            timeout,
+            name
+        });
+
         await element.click();
+
         return element;
     }
 
-    async setText(selectors, value, name = "text field", timeout = 15000) {
-        const element = await this.findFirst(selectors, { timeout, name });
+    async setText(
+        selectors,
+        value,
+        name = "text field",
+        timeout = 15000
+    ) {
+        const element = await this.findFirst(selectors, {
+            timeout,
+            name
+        });
 
         await element.click();
 
         try {
             await element.clearValue();
         } catch (_) {
-            // Some Flutter fields do not implement clearValue consistently.
+            // Flutter may not consistently support clearValue.
         }
 
-        await element.setValue(value);
+        await element.setValue(String(value));
+
         return element;
     }
 
@@ -93,27 +127,47 @@ class BasePage {
             values.push(await element.getText());
         } catch (_) {}
 
-        for (const attribute of ["text", "content-desc", "resource-id"]) {
+        for (const attribute of [
+            "text",
+            "content-desc",
+            "resource-id"
+        ]) {
             try {
-                values.push(await element.getAttribute(attribute));
+                values.push(
+                    await element.getAttribute(attribute)
+                );
             } catch (_) {}
         }
 
-        return values
-            .filter(Boolean)
-            .map(value => String(value).trim())
-            .find(Boolean) || "";
+        return (
+            values
+                .filter(Boolean)
+                .map(value => String(value).trim())
+                .find(Boolean) || ""
+        );
     }
 
-    async containsText(text, timeout = 3000) {
-        const escaped = String(text).replace(/"/g, '\\"');
+    async containsText(
+        text,
+        timeout = 3000
+    ) {
+        const escaped = String(text)
+            .replace(/\\/g, "\\\\")
+            .replace(/"/g, '\\"');
+
         const selectors = [
             `android=new UiSelector().textContains("${escaped}")`,
             `android=new UiSelector().descriptionContains("${escaped}")`,
             `//*[contains(@text,"${escaped}") or contains(@content-desc,"${escaped}")]`
         ];
 
-        return Boolean(await this.findOptional(selectors, timeout, `text '${text}'`));
+        return Boolean(
+            await this.findOptional(
+                selectors,
+                timeout,
+                `text '${text}'`
+            )
+        );
     }
 }
 
