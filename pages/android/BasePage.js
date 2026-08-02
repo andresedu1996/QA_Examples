@@ -1,8 +1,29 @@
+/**
+ * Shared Android page-object helpers.
+ *
+ * Keep page-specific locators and workflows in child page objects; this class
+ * centralizes the WebdriverIO/Appium behavior reused across the suite.
+ */
 class BasePage {
+    /**
+     * Initialize the base page with the provided driver.
+     * @param {object} driver - WebDriver instance for the Android app.
+     */
     constructor(driver) {
         this.driver = driver;
     }
 
+    /**
+     * Find the first matching element from one or more selectors.
+     * Supports fallback locators and optional display checks.
+     * @param {string|string[]} selectors - A selector or array of selectors.
+     * @param {object} [options={}] - Options for waiting and visibility.
+     * @param {number} [options.timeout=15000] - Maximum wait time in milliseconds.
+     * @param {number} [options.interval=400] - Polling interval in milliseconds.
+     * @param {string} [options.name="mobile element"] - Friendly name for error messages.
+     * @param {boolean} [options.requireDisplayed=true] - Whether the element must be displayed.
+     * @returns {Promise<object>} The first matching element.
+     */
     async findFirst(selectors, options = {}) {
         const {
             timeout = 15000,
@@ -11,10 +32,14 @@ class BasePage {
             requireDisplayed = true
         } = options;
 
+        // Normalize a single selector so callers can supply fallback locators
+        // in priority order without changing the lookup logic below.
         const selectorList = Array.isArray(selectors)
             ? selectors
             : [selectors];
 
+        // `waitUntil` returns a boolean, so preserve the match to return once
+        // the polling condition succeeds.
         let foundElement;
 
         await this.driver.waitUntil(
@@ -56,6 +81,13 @@ class BasePage {
         return foundElement;
     }
 
+    /**
+     * Attempt to find an optional element without failing if it is absent.
+     * @param {string|string[]} selectors - A selector or array of selectors.
+     * @param {number} [timeout=2500] - Maximum wait time in milliseconds.
+     * @param {string} [name="optional element"] - Friendly name for error messages.
+     * @returns {Promise<object|null>} The found element or null.
+     */
     async findOptional(
         selectors,
         timeout = 2500,
@@ -71,6 +103,13 @@ class BasePage {
         }
     }
 
+    /**
+     * Tap an element located by one or more selectors.
+     * @param {string|string[]} selectors - A selector or array of selectors.
+     * @param {string} [name="element"] - Friendly name for error messages.
+     * @param {number} [timeout=15000] - Maximum wait time in milliseconds.
+     * @returns {Promise<object>} The tapped element.
+     */
     async tap(
         selectors,
         name = "element",
@@ -86,6 +125,14 @@ class BasePage {
         return element;
     }
 
+    /**
+     * Locate a field, clear its value when supported, and enter text.
+     * @param {string|string[]} selectors - A selector or array of selectors.
+     * @param {string|number} value - The text to set on the field.
+     * @param {string} [name="text field"] - Friendly name for error messages.
+     * @param {number} [timeout=15000] - Maximum wait time in milliseconds.
+     * @returns {Promise<object>} The element with the entered text.
+     */
     async setText(
         selectors,
         value,
@@ -110,6 +157,10 @@ class BasePage {
         return element;
     }
 
+    /**
+     * Hide the on-screen keyboard if it is currently visible.
+     * @returns {Promise<void>}
+     */
     async hideKeyboard() {
         try {
             if (await this.driver.isKeyboardShown()) {
@@ -120,6 +171,12 @@ class BasePage {
         }
     }
 
+    /**
+     * Get a meaningful label for an element.
+     * Tries visible text first, then fallback attributes.
+     * @param {object} element - The element to inspect.
+     * @returns {Promise<string>} The best available label.
+     */
     async getLabel(element) {
         const values = [];
 
@@ -147,6 +204,13 @@ class BasePage {
         );
     }
 
+    /**
+     * Check whether the UI contains the given text.
+     * Uses Android selectors and an XPath fallback.
+     * @param {string} text - Text to search for.
+     * @param {number} [timeout=3000] - Maximum wait time in milliseconds.
+     * @returns {Promise<boolean>} True when the text is present.
+     */
     async containsText(
         text,
         timeout = 3000

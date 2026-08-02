@@ -6,7 +6,12 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "mocha \"tests/**/*.test.js\""
+  "test:web": "mocha \"tests/web/**/*.test.js\" --timeout 120000",
+  "test:android": "mocha \"tests/android/auth/**/*.test.js\" \"tests/android/chat/**/*.test.js\" --timeout 240000",
+  "test:android:auth": "mocha \"tests/android/auth/**/*.test.js\" --timeout 240000",
+  "test:android:chat": "mocha \"tests/android/chat/**/*.test.js\" --timeout 240000",
+  "test:all": "npm run test:web && npm run test:android"
+    
   },
   "repository": {
     "type": "git",
