@@ -16,6 +16,8 @@ const {
     "../../../utils/mobileTestUtils"
 );
 
+// Manual diagnostic harness: it saves UI snapshots around user-driven steps.
+// It is not a fully unattended regression test because it pauses for input.
 describe("Inspect Android New Chat UI", function () {
     let driver;
 
@@ -32,6 +34,7 @@ describe("Inspect Android New Chat UI", function () {
         }
     });
 
+    // Captured XML/PNG artifacts are used to maintain Android locator strategy.
     it(
         "should capture the dashboard and New DM modal elements",
         async function () {

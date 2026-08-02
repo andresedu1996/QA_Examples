@@ -13,7 +13,7 @@ const ChatPage =
     require("../../../pages/web/ChatPage");
 
 
-
+// End-to-end web chat creation using an authenticated, generated user.
 describe("Web New Chat", function () {
 
 
@@ -37,6 +37,7 @@ describe("Web New Chat", function () {
 
 
 
+        // The helper registers/logs in the user before chat actions begin.
         user =
             await createTestUser(driver);
 
@@ -58,6 +59,7 @@ describe("Web New Chat", function () {
 
 
 
+    // ChatPage verifies the created chat appears; this assertion records success.
     it("should create a new chat and send message", async function () {
 
 

@@ -1,5 +1,9 @@
 const BasePage = require("./BasePage");
 
+/**
+ * Android registration page object for the Flutter registration journey.
+ * Selector lists run from stable accessibility locators to layout fallbacks.
+ */
 class RegisterPage extends BasePage {
     constructor(driver) {
         super(driver);
@@ -21,6 +25,8 @@ class RegisterPage extends BasePage {
                 '.clickable(true)'
         ];
 
+        // Resource ID and accessibility labels are preferred before the input
+        // position fallback used when Flutter omits native metadata.
         this.emailInput = [
             'android=new UiSelector()' +
                 '.resourceIdMatches("(?i).*email.*")',
@@ -108,6 +114,7 @@ class RegisterPage extends BasePage {
         ];
     }
 
+    /** Non-throwing state check to support noReset test runs. */
     async isRegistrationScreenDisplayed(
         timeout = 1200
     ) {
@@ -132,6 +139,7 @@ class RegisterPage extends BasePage {
         );
     }
 
+    /** Open registration from Login, unless it is already the current screen. */
     async open() {
         /*
          * This also supports noReset=true when the
@@ -187,6 +195,7 @@ class RegisterPage extends BasePage {
         return true;
     }
 
+    /** Use a coordinate tap for controls whose Flutter callback ignores click(). */
     async tapElementCenter(
         element,
         name
@@ -224,6 +233,7 @@ class RegisterPage extends BasePage {
         return true;
     }
 
+    /** Submit registration and observe accessible confirmation when available. */
     async register(
         email,
         password

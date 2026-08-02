@@ -4,6 +4,7 @@ const fs = require("fs");
 const buildDriver = require("../../../utils/driver");
 const RegisterPage = require("../../../pages/web/RegisterPage");
 
+// Covers form submission; it intentionally retains evidence for UI debugging.
 describe("Web Registration", function () {
 
     let driver;
@@ -11,6 +12,7 @@ describe("Web Registration", function () {
 
     this.timeout(30000);
 
+    // Reuse a single browser within this suite.
     before(async function () {
         driver = await buildDriver();
         registerPage = new RegisterPage(driver);
@@ -21,6 +23,7 @@ describe("Web Registration", function () {
         // await driver.quit();
     });
 
+    // A timestamp prevents collisions when this test is run repeatedly.
     it("should register a new user", async function () {
 
         const username = `testUser_${Date.now()}`;
@@ -40,6 +43,7 @@ describe("Web Registration", function () {
 
         await driver.sleep(3000);
 
+        // Save the post-submit UI for the assessment/debugging workflow.
         const image = await driver.takeScreenshot();
         fs.writeFileSync("register-result.png", image, "base64");
 

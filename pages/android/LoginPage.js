@@ -2,6 +2,10 @@ const fs = require("fs");
 const path = require("path");
 const BasePage = require("./BasePage");
 
+/**
+ * Android login page object. It handles Flutter fields that may be rebuilt
+ * during input and records evidence when authentication cannot complete.
+ */
 class LoginPage extends BasePage {
     constructor(driver) {
         super(driver);
@@ -12,6 +16,7 @@ class LoginPage extends BasePage {
             '//*[@content-desc="QA Core: Login"]'
         ];
 
+        // Prefer the UI hint; positional selectors are compatibility fallbacks.
         this.usernameInput = [
             '//android.widget.EditText[@hint="Username (use: admin)"]',
             'android=new UiSelector().className("android.widget.EditText").instance(0)',
@@ -38,6 +43,7 @@ class LoginPage extends BasePage {
         ];
     }
 
+    /** Non-throwing authentication-state check for reusable test setup. */
     async isDashboardDisplayed(timeout = 1200) {
         return Boolean(
             await this.findOptional(
@@ -58,6 +64,7 @@ class LoginPage extends BasePage {
         );
     }
 
+    /** Read a visible native-field value from the attributes Appium exposes. */
     async getPlainTextValue(element) {
         for (const attribute of ["text", "value"]) {
             try {
@@ -73,6 +80,10 @@ class LoginPage extends BasePage {
         }
     }
 
+    /**
+     * Replace a field's contents and reacquire it after clearing because
+     * Flutter can recreate the underlying EditText.
+     */
     async replaceField(selectors, value, name, verifyPlainText = false) {
         let field = await this.findFirst(selectors, {
             timeout: 15000,
@@ -124,6 +135,7 @@ class LoginPage extends BasePage {
         }
     }
 
+    /** Dismiss the IME, using Android Back only if the standard command fails. */
     async dismissKeyboard() {
         try {
             if (await this.driver.isKeyboardShown()) {
@@ -142,6 +154,7 @@ class LoginPage extends BasePage {
         } catch (_) {}
     }
 
+    /** Tap Login at its center; this bypasses unreliable Flutter element clicks. */
     async tapLoginButton() {
     const button =
         await this.findFirst(
@@ -201,6 +214,7 @@ class LoginPage extends BasePage {
     return true;
 }
 
+    /** Save screenshot and UI XML beside other Android test evidence. */
     async saveLoginFailureArtifacts() {
         const directory = path.resolve(
             __dirname,
@@ -226,6 +240,10 @@ class LoginPage extends BasePage {
         } catch (_) {}
     }
 
+    /**
+     * Authenticate with the supplied credentials and wait for the dashboard.
+     * One retry is intentional: it covers a missed physical tap, not bad data.
+     */
     async login(username = "admin", password = "password123") {
         if (await this.isDashboardDisplayed()) {
             console.log("Android session is already authenticated");

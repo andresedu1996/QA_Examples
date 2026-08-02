@@ -12,7 +12,7 @@ const ChatPage =
     require("../../../pages/web/ChatPage");
 
 
-
+// Smoke test: confirms the authenticated chat list can be loaded and read.
 describe("Web Chats", function () {
 
 
@@ -36,6 +36,7 @@ describe("Web Chats", function () {
 
 
 
+        // The helper provisions an authenticated user for this browser session.
         user =
             await createTestUser(driver);
 
@@ -57,6 +58,7 @@ describe("Web Chats", function () {
 
 
 
+    // Keep the assertion broad; environments can have different seeded chats.
     it("should print visible chats", async function () {
 
 

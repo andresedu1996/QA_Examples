@@ -579,6 +579,8 @@ Keep the following open during the Android run:
 2. Appium terminal
 3. Test terminal
 
+ENV is used to run adb form my machine
+
 $env:ANDROID_SDK_ROOT = "C:\Users\Andres\AppData\Local\Android\Sdk"     
 $env:Path += ";$env:ANDROID_HOME\platform-tools"                            
                                            

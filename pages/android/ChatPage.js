@@ -1,5 +1,12 @@
 const BasePage = require("./BasePage");
 
+/**
+ * Android page object for the DM dashboard and conversation flow.
+ *
+ * Locator arrays are ordered fallbacks: prefer semantic accessibility locators,
+ * then use structural or captured-layout locators only for the current Flutter
+ * implementation. Update the semantic locator first when the app changes.
+ */
 class ChatPage extends BasePage {
     constructor(driver) {
         super(driver);
@@ -10,6 +17,8 @@ class ChatPage extends BasePage {
             '//*[@content-desc="All Messages Dashboard"]'
         ];
 
+        // The FAB currently has no stable accessibility label, hence the
+        // positional fallback. Revisit this when the app exposes one.
         this.newDmButton = [
             '(//android.widget.Button[@clickable="true"])[last()]',
             '//android.widget.Button[@bounds="[882,2010][1036,2164]"]'
@@ -21,6 +30,8 @@ class ChatPage extends BasePage {
             '//*[@content-desc="Start New DM"]'
         ];
 
+        // Hint text is preferred; class/index selectors keep tests usable when
+        // Flutter does not surface the hint through UiAutomator.
         this.contactNameInput = [
             '//android.widget.EditText[@hint="Enter contact name"]',
 
@@ -130,12 +141,17 @@ class ChatPage extends BasePage {
         ];
     }
 
+    /** Escape dynamic text before embedding it in a UiSelector string. */
     escapeUiSelector(value) {
         return String(value)
             .replace(/\\/g, "\\\\")
             .replace(/"/g, '\\"');
     }
 
+    /**
+     * Return an XPath string literal for arbitrary text, including text that
+     * contains both quote types.
+     */
     escapeXPath(value) {
         const text = String(value);
 
@@ -163,6 +179,7 @@ class ChatPage extends BasePage {
         return `concat(${expressions.join(",")})`;
     }
 
+    /** Build fallback locators for a newly created DM row. */
     getCreatedChatSelectors(contactName) {
         const uiValue =
             this.escapeUiSelector(contactName);
@@ -180,6 +197,7 @@ class ChatPage extends BasePage {
         ];
     }
 
+    /** Build exact locators for the DM creation confirmation snackbar. */
     getDmSuccessSelectors(contactName) {
         const successMessage =
             `DM Creation Approved for '${contactName}'!`;
@@ -198,6 +216,7 @@ class ChatPage extends BasePage {
         ];
     }
 
+    /** Return whether the dashboard is already visible; does not throw. */
     async isDashboardDisplayed(
         timeout = 1200
     ) {
@@ -210,6 +229,10 @@ class ChatPage extends BasePage {
         );
     }
 
+    /**
+     * Normalize navigation before a test: cancel an open modal, leave a
+     * conversation, or report that no known route was detected.
+     */
     async returnToDashboard() {
         if (
             await this.isDashboardDisplayed()
@@ -263,6 +286,7 @@ class ChatPage extends BasePage {
         return false;
     }
 
+    /** Wait for the dashboard's stable title to become available. */
     async waitForDashboard(
         timeout = 15000
     ) {
@@ -283,6 +307,10 @@ class ChatPage extends BasePage {
         return this.waitForDashboard();
     }
 
+    /**
+     * Read visible chat rows from their multi-line accessibility labels.
+     * The label's second line is the contact name; later lines form preview.
+     */
     async getVisibleChats() {
         await this.waitForDashboard();
 
@@ -359,6 +387,10 @@ class ChatPage extends BasePage {
         return visibleChats;
     }
 
+    /**
+     * Tap a visible, enabled Android control. Coordinates work around Flutter
+     * controls that reject WebdriverIO clicks; element.click is the fallback.
+     */
     async clickElement(
         element,
         name
@@ -489,6 +521,7 @@ class ChatPage extends BasePage {
         return true;
     }
 
+    /** Open the Start New DM modal from the dashboard. */
     async openNewChat() {
         await this.waitForDashboard();
 
@@ -530,6 +563,10 @@ class ChatPage extends BasePage {
         return true;
     }
 
+    /**
+     * Create a DM and wait until either its row or success banner confirms it.
+     * The banner must disappear before the composer can safely be used.
+     */
     async createDm(contactName) {
         await this.findFirst(
             this.newDmModalTitle,
@@ -649,6 +686,7 @@ class ChatPage extends BasePage {
         return true;
     }
 
+    /** Open an existing/just-created DM and wait for its message composer. */
     async openCreatedDm(contactName) {
         await this.waitForBlockingBannerToDisappear(
             15000
@@ -709,6 +747,7 @@ class ChatPage extends BasePage {
         return true;
     }
 
+    /** Convenience workflow used by tests to create, open, and optionally seed a DM. */
     async createNewChat(
         contactName,
         firstMessage
@@ -1090,6 +1129,10 @@ class ChatPage extends BasePage {
         );
     }
 
+    /**
+     * Enter text using progressively lower-level Appium methods, verifying the
+     * composer after each attempt because focus state is unreliable in Flutter.
+     */
     async typeMessageLikeUser(message) {
         const expected =
             String(message);
@@ -1336,6 +1379,7 @@ class ChatPage extends BasePage {
         );
     }
 
+    /** Type, validate, and send a message, failing with useful diagnostics. */
     async sendMessage(message) {
         const expected =
             String(message);

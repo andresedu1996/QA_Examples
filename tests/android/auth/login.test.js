@@ -16,12 +16,14 @@ const {
     "../../../utils/mobileTestUtils"
 );
 
+// Uses the stable administrator account supplied by mobileTestData.
 describe("Android Login", function () {
     let driver;
     let loginPage;
 
     this.timeout(240000);
 
+    // Start Appium once for the suite and inject its driver into the page object.
     before(async function () {
         driver =
             await buildAndroidDriver();
@@ -30,6 +32,7 @@ describe("Android Login", function () {
             new LoginPage(driver);
     });
 
+    // Preserve a screenshot whenever a device-only issue prevents diagnosis.
     afterEach(async function () {
         if (
             this.currentTest.state === "failed" &&
@@ -48,6 +51,7 @@ describe("Android Login", function () {
         }
     });
 
+    // The page object waits for the dashboard, making this a real auth check.
     it(
         "should login using the fixed admin credentials",
         async function () {

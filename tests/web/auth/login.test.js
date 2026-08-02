@@ -4,6 +4,7 @@ const buildDriver = require("../../../utils/driver");
 const RegisterPage = require("../../../pages/web/RegisterPage");
 const LoginPage = require("../../../pages/web/LoginPage");
 
+// This test creates its own account so it does not depend on seeded web data.
 describe("Web Login", function () {
 
     let driver;
@@ -13,6 +14,7 @@ describe("Web Login", function () {
 
     this.timeout(60000);
 
+    // Build one browser session and create the account used by the assertion.
     before(async function () {
 
         driver = await buildDriver();
@@ -48,6 +50,7 @@ describe("Web Login", function () {
         // await driver.quit();
     });
 
+    // A successful login must leave the Login route.
     it("should login with the newly created user", async function () {
 
         await loginPage.open();

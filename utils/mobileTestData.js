@@ -1,10 +1,10 @@
 module.exports = {
     admin: {
+        //Default credentials for the admin user. Change these values if Appium Inspector shows another available username and password.
         username: "admin",
         password: "password123"
     },
 
-    // Bob is used because the assessment application includes seeded users.
     // Change this one value if Appium Inspector shows another available username.
     recipient: "Bob",
 

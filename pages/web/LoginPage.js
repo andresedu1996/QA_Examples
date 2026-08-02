@@ -1,7 +1,12 @@
 const { By, until } = require("selenium-webdriver");
 
+/**
+ * Selenium page object for the web login form. Angular controls need native
+ * events and a real pointer click for their validation handlers to run.
+ */
 class LoginPage {
 
+    /** @param {import("selenium-webdriver").WebDriver} driver - Browser session. */
     constructor(driver) {
         this.driver = driver;
 
@@ -12,6 +17,7 @@ class LoginPage {
     }
 
 
+    /** Navigate directly to Login; callers can then use login(). */
     async open() {
         await this.driver.get(
             "https://server.peafowl-eagle.ts.net/furgechat/login"
@@ -19,6 +25,11 @@ class LoginPage {
     }
 
 
+    /**
+     * Complete the web login form, including the required CAPTCHA checkbox.
+     * @param {string} username
+     * @param {string} password
+     */
     async login(username, password) {
 
         // ==========================
@@ -85,7 +96,8 @@ class LoginPage {
 
         if (!(await checkbox.isSelected())) {
 
-            // Angular friendly checkbox click
+            // Dispatch input/change because Angular does not reliably detect a
+            // JavaScript checkbox click by itself.
             await this.driver.executeScript(`
                 const checkbox = arguments[0];
 
@@ -148,7 +160,7 @@ class LoginPage {
         );
 
 
-        // Real browser click
+        // Pointer click mirrors user interaction and triggers Angular handlers.
         await this.driver.actions({ bridge: true })
             .move({ origin: loginButton })
             .click()

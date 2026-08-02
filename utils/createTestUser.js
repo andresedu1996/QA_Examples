@@ -1,10 +1,15 @@
 const RegisterPage = require("../pages/web/RegisterPage");
 const LoginPage = require("../pages/web/LoginPage");
 
-
+/**
+ * Provision a timestamped web account and leave the supplied browser logged in.
+ * Use this helper for tests that need isolated authenticated state; callers own
+ * the driver lifecycle and receive the generated credentials for diagnostics.
+ */
 async function createTestUser(driver) {
 
 
+    // Timestamp-based identities avoid collisions across repeated local runs.
     const username = `testUser_${Date.now()}`;
 
     const email = `${username}@example.com`;
@@ -37,6 +42,7 @@ async function createTestUser(driver) {
     );
 
 
+    // Allow asynchronous registration/navigation to settle before login.
     await driver.sleep(3000);
 
 
@@ -66,6 +72,7 @@ async function createTestUser(driver) {
 
 
 
+    // LoginPage clicks submit; wait for the authenticated route to stabilize.
     await driver.sleep(5000);
 
 

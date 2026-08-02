@@ -1,35 +1,45 @@
 const { By, until } = require("selenium-webdriver");
 
+/**
+ * Selenium page object for the web chat experience.
+ *
+ * Keep selectors here rather than in tests so UI changes require one update.
+ * Public methods model complete user actions and wait for their stable result.
+ */
 class ChatPage {
 
+    /**
+     * @param {import("selenium-webdriver").WebDriver} driver - Active browser session.
+     */
     constructor(driver) {
 
         this.driver = driver;
 
-        // URLs
+        // Direct routes used to keep each workflow independent of prior tests.
         this.chatsUrl =
             "https://server.peafowl-eagle.ts.net/furgechat/chats";
 
         this.newChatUrl =
             "https://server.peafowl-eagle.ts.net/furgechat/new-chat";
 
-        // Navigation
+        // Navigation elements retained for tests that navigate via the UI.
         this.chatsTab = By.id("nav-chats");
         this.newChatNav = By.id("nav-new-chat");
 
-        // Chats
+        // A chat item contains the rendered name and most recent preview.
         this.chatItems = By.css(".chat-item");
 
-        // New Chat
+        // Fields and action used by the new-chat form.
         this.recipientInput = By.css("input[name='recipient']");
         this.messageInput = By.css("textarea[name='message']");
         this.createChatButton = By.id("create-chat-btn");
 
-        // Confirmation Modal
+        // A second confirmation is required after submitting the form.
         this.confirmButton = By.id("confirm-modal-btn");
     }
 
 
+    /** Navigate to Chats and wait for the list to render. */
     async openChats() {
 
         await this.driver.get(this.chatsUrl);
@@ -42,6 +52,11 @@ class ChatPage {
     }
 
 
+    /**
+     * Return text for currently displayed chat cards. Hidden cards are ignored
+     * because they are not part of the user's visible state.
+     * @returns {Promise<string[]>}
+     */
     async getVisibleChats() {
 
         const chats = await this.driver.findElements(
@@ -72,6 +87,7 @@ class ChatPage {
     }
 
 
+    /** Navigate to the new-chat form and wait until it accepts input. */
     async openNewChat() {
 
         await this.driver.get(this.newChatUrl);
@@ -89,6 +105,15 @@ class ChatPage {
     }
 
 
+    /**
+     * Create and confirm a chat, then verify it is shown in the chat list.
+     * Pointer actions intentionally simulate a real user click because normal
+     * WebDriver clicks have been unreliable for these application controls.
+     *
+     * @param {string} username - Recipient name displayed in the new chat.
+     * @param {string} message - Initial chat message.
+     * @returns {Promise<void>}
+     */
     async createNewChat(username, message) {
 
         //
@@ -156,7 +181,8 @@ class ChatPage {
             await createButton.isEnabled()
         );
 
-        // Perform a real mouse click
+        // Use a pointer action so the application's click handler receives a
+        // complete mouse interaction.
         await this.driver.actions({ bridge: true })
             .move({ origin: createButton })
             .click()
@@ -181,10 +207,10 @@ class ChatPage {
 
         console.log("Confirmation modal detected");
 
-        // Give modal animation time to finish
+        // Give the modal animation time to finish before interacting with it.
         await this.driver.sleep(500);
 
-        // Real pointer click (important)
+        // As above, use a pointer action for the confirmation control.
         await this.driver.actions({ bridge: true })
             .move({ origin: confirmButton })
             .click()
@@ -192,15 +218,17 @@ class ChatPage {
 
        console.log("Confirmation clicked");
 
-// Wait for the application to create the chat
+        // The application persists asynchronously; wait before returning to
+        // the list so its contents reflect the creation request.
 await this.driver.sleep(5000);
 
 
-// Navigate back to Chats
+        // Navigate directly to make the verification independent of routing
+        // behavior after the modal closes.
 await this.driver.get(this.chatsUrl);
 
 
-// Wait for chat list
+        // Do not inspect the list until at least one chat card is located.
 await this.driver.wait(
     until.elementLocated(this.chatItems),
     10000
@@ -209,7 +237,7 @@ await this.driver.wait(
 console.log("Returned to Chats page");
 
 
-// Get visible chats
+        // Match case-insensitively because display capitalization is UI-owned.
 const chats = await this.driver.findElements(
     this.chatItems
 );
@@ -227,7 +255,7 @@ for (const chat of chats) {
         console.log(text);
         console.log("------------------------");
 
-        // Verify new chat exists
+        // Verify new chat exists.
         if (
             text.toLowerCase().includes(username.toLowerCase())
         ) {
@@ -241,7 +269,8 @@ console.log(
     found
 );
 
-// Optional: Fail the test if the chat wasn't created
+        // This page object owns the assertion so test callers get a direct,
+        // actionable failure when creation did not complete.
 if (!found) {
     throw new Error(
         `New chat with "${username}" was not found in the chat list.`

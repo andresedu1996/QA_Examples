@@ -1,7 +1,12 @@
 const { By, until } = require("selenium-webdriver");
 
+/**
+ * Selenium page object for the web account-registration form.
+ * It keeps application-specific selectors and waits out of individual tests.
+ */
 class RegisterPage {
 
+    /** @param {import("selenium-webdriver").WebDriver} driver - Browser session. */
     constructor(driver) {
         this.driver = driver;
 
@@ -11,15 +16,22 @@ class RegisterPage {
         this.createButton = By.id("register-submit");
     }
 
+    /** Navigate directly to the registration route. */
     async open() {
         await this.driver.get(
             "https://server.peafowl-eagle.ts.net/furgechat/register"
         );
     }
 
+    /**
+     * Populate the registration form and submit it through Angular's button.
+     * @param {string} username
+     * @param {string} email
+     * @param {string} password
+     */
     async register(username, email, password) {
 
-        // Wait for the page to load
+        // The username field is the page-ready marker for this form.
         const usernameField = await this.driver.wait(
             until.elementLocated(this.usernameInput),
             10000
@@ -57,7 +69,8 @@ class RegisterPage {
 
         console.log("Button enabled:", await button.isEnabled());
 
-        // Click using JavaScript (works well with Angular apps)
+        // This explicit DOM click is retained because it reliably reaches the
+        // Angular submit handler for the current application version.
         await this.driver.executeScript(
             "document.getElementById('register-submit').click();"
         );

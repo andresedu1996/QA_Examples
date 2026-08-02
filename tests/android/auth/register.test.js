@@ -31,6 +31,8 @@ const verifyRegisteredLogin =
     process.env.VERIFY_REGISTERED_LOGIN ===
     "true";
 
+// Default coverage verifies registration submission; optional coverage checks
+// whether the backend also accepts new accounts on the Login screen.
 describe("Android Registration", function () {
     let driver;
     let registerPage;
@@ -38,6 +40,7 @@ describe("Android Registration", function () {
 
     this.timeout(240000);
 
+    // Only construct LoginPage when the optional integration check is enabled.
     before(async function () {
         driver =
             await buildAndroidDriver();
@@ -75,6 +78,7 @@ describe("Android Registration", function () {
     it(
         "should register a new account using email and password",
         async function () {
+            // A timestamped address keeps repeated device runs independent.
             const email =
                 `androiduser${Date.now()}@example.com`;
 

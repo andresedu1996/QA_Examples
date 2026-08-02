@@ -20,6 +20,7 @@ const {
     "../../../utils/mobileTestUtils"
 );
 
+// End-to-end DM scenario that is resilient to the state retained by noReset.
 describe("Android New Chat", function () {
     let driver;
     let chatPage;
@@ -61,6 +62,7 @@ describe("Android New Chat", function () {
         }
     });
 
+    // Capture the visual state before Appium is closed when an action fails.
     afterEach(async function () {
         if (
             this.currentTest.state === "failed" &&
@@ -82,6 +84,8 @@ describe("Android New Chat", function () {
     });
 
     it(
+        // The first message is sent by createNewChat; sendMessage exercises the
+        // composer again after the conversation is open.
         "should create a new DM and send messages",
         async function () {
             /*

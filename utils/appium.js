@@ -2,6 +2,11 @@ const fs = require("fs");
 const { remote } = require("webdriverio");
 const config = require("../config/mobile.config");
 
+/**
+ * Create the Appium/WebdriverIO Android session defined in mobile.config.
+ * Validating the APK first turns a cryptic Appium startup failure into an
+ * actionable local setup error.
+ */
 async function buildAndroidDriver() {
     const apkPath = config.capabilities["appium:app"];
 

@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
+/** Return an Android attribute without failing the diagnostic dump if absent. */
 async function getAttributeSafely(element, attribute) {
     try {
         return await element.getAttribute(attribute);
@@ -9,6 +10,11 @@ async function getAttributeSafely(element, attribute) {
     }
 }
 
+/**
+ * Save a screenshot and XML snapshot, then print visible clickable controls.
+ * This is a locator-discovery aid, not a normal assertion helper; artifacts
+ * are intentionally written under artifacts/android-ui.
+ */
 async function dumpAndroidUi(driver, name) {
     const outputDirectory =
         path.resolve("artifacts", "android-ui");
@@ -42,6 +48,7 @@ async function dumpAndroidUi(driver, name) {
         "utf8"
     );
 
+    // Dump accessibility and geometry data used to choose resilient locators.
     const clickableElements =
         await driver.$$(
             '//*[@clickable="true"]'
