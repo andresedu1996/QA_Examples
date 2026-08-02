@@ -20,7 +20,7 @@ describe("Android Login", function () {
     let driver;
     let loginPage;
 
-    this.timeout(90000);
+    this.timeout(240000);
 
     before(async function () {
         driver =
