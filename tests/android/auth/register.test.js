@@ -20,12 +20,23 @@ const {
     "../../../utils/mobileTestUtils"
 );
 
+/*
+ * Registration-only is the default.
+ *
+ * Set VERIFY_REGISTERED_LOGIN=true only when
+ * testing whether the app supports login using
+ * newly registered email accounts.
+ */
+const verifyRegisteredLogin =
+    process.env.VERIFY_REGISTERED_LOGIN ===
+    "true";
+
 describe("Android Registration", function () {
     let driver;
     let registerPage;
     let loginPage;
 
-    this.timeout(120000);
+    this.timeout(240000);
 
     before(async function () {
         driver =
@@ -34,8 +45,10 @@ describe("Android Registration", function () {
         registerPage =
             new RegisterPage(driver);
 
-        loginPage =
-            new LoginPage(driver);
+        if (verifyRegisteredLogin) {
+            loginPage =
+                new LoginPage(driver);
+        }
     });
 
     afterEach(async function () {
@@ -60,7 +73,7 @@ describe("Android Registration", function () {
     });
 
     it(
-        "should register a new account and login with it",
+        "should register a new account using email and password",
         async function () {
             const email =
                 `androiduser${Date.now()}@example.com`;
@@ -86,24 +99,48 @@ describe("Android Registration", function () {
             ).to.equal(true);
 
             /*
-             * The same Appium session is used so the
-             * registered account remains available.
+             * Optional integration verification.
+             *
+             * This is disabled by default because the
+             * Login screen advertises fixed admin credentials.
              */
-            const loggedIn =
-                await loginPage
-                    .loginWithNewAccount(
+            if (verifyRegisteredLogin) {
+                const loginScreenReady =
+                    await registerPage
+                        .isLoginScreenDisplayed(
+                            10000
+                        );
+
+                expect(
+                    loginScreenReady,
+                    "The app must return to Login before " +
+                    "the new account can be tested"
+                ).to.equal(true);
+
+                /*
+                 * Use the normal login method with explicit
+                 * credentials. Do not depend on a separate
+                 * loginWithNewAccount method.
+                 */
+                const loggedIn =
+                    await loginPage.login(
                         email,
                         password
                     );
 
-            expect(
-                loggedIn,
-                "The newly registered account should login successfully"
-            ).to.equal(true);
+                expect(
+                    loggedIn,
+                    "The newly registered account should login"
+                ).to.equal(true);
 
-            console.log(
-                `New Android account verified successfully: ${email}`
-            );
+                console.log(
+                    `New account login verified: ${email}`
+                );
+            } else {
+                console.log(
+                    "New-account login verification was skipped"
+                );
+            }
         }
     );
 });

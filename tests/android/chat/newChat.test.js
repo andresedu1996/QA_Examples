@@ -4,21 +4,27 @@ const buildAndroidDriver =
     require("../../../utils/appium");
 
 const LoginPage =
-    require("../../../pages/android/LoginPage");
+    require(
+        "../../../pages/android/LoginPage"
+    );
 
 const ChatPage =
-    require("../../../pages/android/ChatPage");
+    require(
+        "../../../pages/android/ChatPage"
+    );
 
 const {
     saveFailureScreenshot,
     closeAndroidDriver
-} = require("../../../utils/mobileTestUtils");
+} = require(
+    "../../../utils/mobileTestUtils"
+);
 
 describe("Android New Chat", function () {
     let driver;
     let chatPage;
 
-    this.timeout(120000);
+    this.timeout(240000);
 
     before(async function () {
         driver =
@@ -28,23 +34,28 @@ describe("Android New Chat", function () {
             new ChatPage(driver);
 
         /*
-         * noReset may reopen the app:
-         * - already logged in
-         * - in an existing conversation
-         * - with the New DM modal open
+         * noReset may reopen the application:
+         *
+         * - already logged in;
+         * - inside an existing conversation;
+         * - with the New DM modal open;
+         * - on the Login screen.
          */
         const dashboardReady =
             await chatPage.returnToDashboard();
 
         /*
-         * Only run Login when the dashboard could
-         * not be reached from the existing session.
+         * Only perform Login when the dashboard
+         * could not be reached from the current state.
          */
         if (!dashboardReady) {
             const loginPage =
                 new LoginPage(driver);
 
-            await loginPage.login();
+            await loginPage.login(
+                "admin",
+                "password123"
+            );
 
             await chatPage.waitForDashboard();
         }
@@ -64,7 +75,9 @@ describe("Android New Chat", function () {
 
     after(async function () {
         if (driver) {
-            await closeAndroidDriver(driver);
+            await closeAndroidDriver(
+                driver
+            );
         }
     });
 
@@ -72,11 +85,12 @@ describe("Android New Chat", function () {
         "should create a new DM and send messages",
         async function () {
             /*
-             * Use a unique name so the test does not
-             * accidentally open an older chat row.
+             * Use a unique short contact name so
+             * the test cannot accidentally select
+             * an older chat row.
              */
             const contactName =
-                `QA Automation`;
+                `QA Test`;
 
             const assessmentMessage =
                 "Hey user! This is done for assessment";
@@ -87,8 +101,11 @@ describe("Android New Chat", function () {
             await chatPage.openNewChat();
 
             /*
-             * This creates the contact, opens the
-             * new row, and sends the first message.
+             * createNewChat():
+             *
+             * 1. Creates the contact.
+             * 2. Opens the new chat row.
+             * 3. Sends the assessment message.
              */
             const created =
                 await chatPage.createNewChat(

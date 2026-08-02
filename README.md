@@ -578,3 +578,7 @@ Keep the following open during the Android run:
 1. Android emulator
 2. Appium terminal
 3. Test terminal
+
+$env:ANDROID_SDK_ROOT = "C:\Users\Andres\AppData\Local\Android\Sdk"     
+$env:Path += ";$env:ANDROID_HOME\platform-tools"                            
+                                           
