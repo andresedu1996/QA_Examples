@@ -1,0 +1,60 @@
+name: Portfolio QA checks
+on:
+  push:
+    paths:
+      - 'portfolio/**'
+      - '.github/workflows/portfolio-tests.yml'
+  pull_request:
+    paths:
+      - 'portfolio/**'
+      - '.github/workflows/portfolio-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web-api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portfolio/playwright-typescript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-reports
+          path: |
+            portfolio/playwright-typescript/playwright-report/
+            portfolio/playwright-typescript/test-results/
+  ai-evaluation:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portfolio/ai-evaluation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python evaluate.py --output reports/positive.json
+      - name: Verify negative control
+        run: |
+          set +e
+          python evaluate.py --negative --output reports/negative.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          python -c "import json; r=json.load(open('reports/negative.json')); assert r['total'] > 0 and r['failed'] == r['total']"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-evaluation-reports
+          path: portfolio/ai-evaluation/reports/

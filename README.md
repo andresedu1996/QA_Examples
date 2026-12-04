@@ -1,5 +1,13 @@
 # Web & Android Test Automation Portfolio
 
+## Independent QA portfolio demos
+
+- [Playwright & TypeScript — web/API tests](portfolio/playwright-typescript/)
+- [AI quality evaluation — Python](portfolio/ai-evaluation/)
+- [Local test execution results](portfolio/REPORTS.md)
+
+The demos run against synthetic data on localhost and are independent from the original assessment target. The original suite below requires separate authorization and configuration.
+
 JavaScript end-to-end testing example using Selenium WebDriver, Appium, WebdriverIO, Mocha and Chai with Page Object Model. Covers registration, authentication and messaging workflows. Run only against a test application and accounts you are authorized to use. This project is not evidence of a live production deployment or a passing test run.
 
 
