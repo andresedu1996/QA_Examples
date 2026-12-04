@@ -1,1 +1,11 @@
-node_modules
+node_modules/
+.idea/
+.env
+.env.*
+!.env.example
+coverage/
+artifacts/
+screenshots/
+register-result.png
+*.log
+.DS_Store
