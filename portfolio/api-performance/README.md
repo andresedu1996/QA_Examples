@@ -21,7 +21,7 @@ node ../playwright-typescript/app.cjs
 Then in this directory:
 
 ```sh
-npm install
+npm ci
 mkdir -p reports
 npm test
 k6 run load.js
