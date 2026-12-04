@@ -1,0 +1,11 @@
+{
+  "name": "qa-api-performance-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "newman run collection.json --reporters cli,json,junit --reporter-json-export reports/newman.json --reporter-junit-export reports/newman.xml"
+  },
+  "devDependencies": {
+    "newman": "6.2.1"
+  }
+}

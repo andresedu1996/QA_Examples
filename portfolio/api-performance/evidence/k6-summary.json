@@ -1,0 +1,25 @@
+{
+  "scope": "localhost synthetic catalog, five virtual users, ten seconds",
+  "requests": 490,
+  "request_rate": 48.88367786665883,
+  "error_rate": 0,
+  "p95_ms": 1.2872899999999994,
+  "check_rate": 1,
+  "thresholds": {
+    "checks": {
+      "rate==1": {
+        "ok": true
+      }
+    },
+    "http_req_duration": {
+      "p(95)<250": {
+        "ok": true
+      }
+    },
+    "http_req_failed": {
+      "rate==0": {
+        "ok": true
+      }
+    }
+  }
+}

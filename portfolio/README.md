@@ -15,3 +15,7 @@ Both examples can run locally without private employer systems. See individual s
 - [Machine-readable summary](execution-summary.json)
 - [Suggested GitHub profile README](PROFILE_README.md)
 - [GitHub Actions](https://github.com/andresedu1996/QA_Examples/actions)
+
+## Additional test engineering demo
+
+[Postman / Newman API regression and k6 performance smoke test](api-performance/) — seven requests, fourteen assertions, and a bounded local load test. [Verified results](api-performance/evidence/RESULTS.md).
