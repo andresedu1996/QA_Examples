@@ -58,3 +58,36 @@ jobs:
         with:
           name: ai-evaluation-reports
           path: portfolio/ai-evaluation/reports/
+  api-performance:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: portfolio/api-performance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: grafana/setup-k6-action@v1
+      - run: npm ci
+      - name: Run API regression and bounded load test
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          node ../playwright-typescript/app.cjs > reports/server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=0
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/health > /dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          npm test
+          k6 run load.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-performance-reports
+          path: portfolio/api-performance/reports/
