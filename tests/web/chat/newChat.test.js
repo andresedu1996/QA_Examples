@@ -53,7 +53,7 @@ describe("Web New Chat", function () {
 
     after(async function () {
 
-        // await driver.quit();
+        if (driver) await driver.quit();
 
     });
 

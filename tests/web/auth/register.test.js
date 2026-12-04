@@ -19,8 +19,8 @@ describe("Web Registration", function () {
     });
 
     after(async function () {
-        // Uncomment when you're finished debugging
-        // await driver.quit();
+
+        if (driver) await driver.quit();
     });
 
     // A timestamp prevents collisions when this test is run repeatedly.

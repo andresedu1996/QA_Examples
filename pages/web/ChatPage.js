@@ -1,3 +1,4 @@
+const { webUrl } = require("../../config/web.config");
 const { By, until } = require("selenium-webdriver");
 
 /**
@@ -17,10 +18,10 @@ class ChatPage {
 
         // Direct routes used to keep each workflow independent of prior tests.
         this.chatsUrl =
-            "https://server.peafowl-eagle.ts.net/furgechat/chats";
+            webUrl("chats");
 
         this.newChatUrl =
-            "https://server.peafowl-eagle.ts.net/furgechat/new-chat";
+            webUrl("new-chat");
 
         // Navigation elements retained for tests that navigate via the UI.
         this.chatsTab = By.id("nav-chats");

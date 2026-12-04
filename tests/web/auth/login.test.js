@@ -46,15 +46,16 @@ describe("Web Login", function () {
     });
 
     after(async function () {
-        // Uncomment when you're done debugging
-        // await driver.quit();
+
+        if (driver) await driver.quit();
     });
 
     // A successful login must leave the Login route.
     it("should login with the newly created user", async function () {
 
         await loginPage.open();
-        await driver.sleep(30000);
+
+
         await loginPage.login(
             user.username,
             user.password

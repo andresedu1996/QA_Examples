@@ -1,3 +1,4 @@
+const { webUrl } = require("../../config/web.config");
 const { By, until } = require("selenium-webdriver");
 
 /**
@@ -20,7 +21,7 @@ class LoginPage {
     /** Navigate directly to Login; callers can then use login(). */
     async open() {
         await this.driver.get(
-            "https://server.peafowl-eagle.ts.net/furgechat/login"
+            webUrl("login")
         );
     }
 

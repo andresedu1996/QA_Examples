@@ -1,3 +1,16 @@
+
+## Required authorized test configuration
+
+Set these environment variables in your shell before running tests. `QA_WEB_BASE_URL` includes the application base path, if any, with no trailing route. Use a test-only APK and test account; never use production accounts or personal data. The runner reads environment variables directly (no automatic `.env` loading).
+
+```powershell
+$env:QA_WEB_BASE_URL = "http://localhost:3000/furgechat"
+$env:QA_ANDROID_USERNAME = "your-test-user"
+$env:QA_ANDROID_PASSWORD = "your-test-password"
+```
+
+Replace the example URL with your authorized test deployment. Use `npm ci` to install dependencies from the committed lockfile. Browser sessions are closed at suite teardown. APK distribution rights must be confirmed before sharing the bundled APK or test artifacts.
+
 # Android Automation Setup
 
 ## Prerequisites
@@ -57,8 +70,8 @@ npx mocha "tests/android/**/*.test.js"
 ## Fixed Android credentials
 
 ```text
-Username: admin
-Password: password123
+Username: <AUTHORIZED_TEST_USERNAME>
+Password: <AUTHORIZED_TEST_PASSWORD>
 ```
 
 ## Recipient

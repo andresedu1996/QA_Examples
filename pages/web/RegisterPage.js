@@ -1,3 +1,4 @@
+const { webUrl } = require("../../config/web.config");
 const { By, until } = require("selenium-webdriver");
 
 /**
@@ -19,7 +20,7 @@ class RegisterPage {
     /** Navigate directly to the registration route. */
     async open() {
         await this.driver.get(
-            "https://server.peafowl-eagle.ts.net/furgechat/register"
+            webUrl("register")
         );
     }
 

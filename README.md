@@ -1,4 +1,19 @@
-# QA Assessment Automation
+# Web & Android Test Automation Portfolio
+
+JavaScript end-to-end testing example using Selenium WebDriver, Appium, WebdriverIO, Mocha and Chai with Page Object Model. Covers registration, authentication and messaging workflows. Run only against a test application and accounts you are authorized to use. This project is not evidence of a live production deployment or a passing test run.
+
+
+## Required authorized test configuration
+
+Set these environment variables in your shell before running tests. `QA_WEB_BASE_URL` includes the application base path, if any, with no trailing route. Use a test-only APK and test account; never use production accounts or personal data. The runner reads environment variables directly (no automatic `.env` loading).
+
+```powershell
+$env:QA_WEB_BASE_URL = "http://localhost:3000/furgechat"
+$env:QA_ANDROID_USERNAME = "your-test-user"
+$env:QA_ANDROID_PASSWORD = "your-test-password"
+```
+
+Replace the example URL with your authorized test deployment. Use `npm ci` to install dependencies from the committed lockfile. Browser sessions are closed at suite teardown. APK distribution rights must be confirmed before sharing the bundled APK or test artifacts.
 
 This project contains automated tests for the FurGeChat web application and Android application.
 
@@ -13,7 +28,7 @@ This project contains automated tests for the FurGeChat web application and Andr
 
 ### Android
 
-- Login with the default administrator credentials
+- Login with the configured test-account credentials
 - Register a new account using email and password
 - Print the visible chats from **All Messages Dashboard**
 - Create a new direct message and send multiple messages
@@ -21,8 +36,8 @@ This project contains automated tests for the FurGeChat web application and Andr
 Android administrator credentials:
 
 ```text
-Username: admin
-Password: password123
+Username: <AUTHORIZED_TEST_USERNAME>
+Password: <AUTHORIZED_TEST_PASSWORD>
 ```
 
 ---
@@ -84,7 +99,7 @@ appium --version
 Open PowerShell in the project root:
 
 ```powershell
-cd D:\Users\Andres\QA_Assessment
+cd <path-to-repository>
 npm install
 ```
 
@@ -112,7 +127,7 @@ The installed-driver list should include `uiautomator2`.
 The web page objects use the hosted application at:
 
 ```text
-https://server.peafowl-eagle.ts.net/furgechat
+<QA_WEB_BASE_URL>
 ```
 
 No local web server is required. The computer must have internet access and Google Chrome installed.
@@ -292,7 +307,7 @@ Do not start a second Appium server on port `4723` when one is already running.
 Open another PowerShell window in the project root:
 
 ```powershell
-cd D:\Users\Andres\QA_Assessment
+cd <path-to-repository>
 ```
 
 Run the tests individually:
